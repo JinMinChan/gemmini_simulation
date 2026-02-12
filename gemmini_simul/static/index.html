@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>젬미나이 - HumanData</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-1: #0a1422;
+      --bg-2: #1d2f44;
+      --card: #0f1f2f;
+      --line: #2f516f;
+      --line-soft: #23415b;
+      --accent-gold: #ffd166;
+      --accent-cyan: #6ee7f7;
+      --accent-green: #89f59d;
+      --accent-red: #ff8b8b;
+      --text-main: #eef5ff;
+      --text-sub: #b9c9dc;
+
+      /* category colors (from gem_prog.py) */
+      --stat-will: #ff5a3c;
+      --stat-point: #f5c542;
+      --stat-eff1: #6bff4a;
+      --stat-eff2: #4fd6ff;
+      --stat-special: #aaaaaa;
+    }
+
+    body {
+      font-family: "Exo 2", sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 8% 12%, rgba(110, 231, 247, 0.16), transparent 30%),
+        radial-gradient(circle at 92% 82%, rgba(255, 209, 102, 0.12), transparent 34%),
+        linear-gradient(130deg, var(--bg-1), var(--bg-2));
+      min-height: 100vh;
+    }
+
+    .panel {
+      background: linear-gradient(170deg, rgba(15, 31, 47, 0.93), rgba(10, 21, 35, 0.9));
+      border: 1px solid var(--line);
+      box-shadow: 0 12px 36px rgba(1, 9, 17, 0.36);
+      border-radius: 1rem;
+    }
+
+    .halo {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 0 40px rgba(110, 231, 247, 0.08);
+      border-radius: 1rem;
+    }
+
+    .glow-btn {
+      transition: transform 140ms ease, box-shadow 140ms ease, opacity 140ms ease;
+    }
+
+    .glow-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px rgba(110, 231, 247, 0.26);
+    }
+
+    .glow-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .chip {
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 9999px;
+    }
+
+    .chip-red { border-color: rgba(255, 90, 60, 0.35); background: rgba(255, 90, 60, 0.10); color: rgba(255, 214, 210, 0.95); }
+    .chip-green { border-color: rgba(137, 245, 157, 0.35); background: rgba(137, 245, 157, 0.10); color: rgba(210, 255, 222, 0.95); }
+    .chip-blue { border-color: rgba(79, 214, 255, 0.35); background: rgba(79, 214, 255, 0.10); color: rgba(214, 247, 255, 0.95); }
+    .chip-purple { border-color: rgba(192, 132, 252, 0.35); background: rgba(192, 132, 252, 0.10); color: rgba(245, 226, 255, 0.96); }
+
+    .diamond-shell {
+      --dia-border: var(--line-soft);
+      --dia-accent: var(--accent-cyan);
+      --dia-tint: rgba(110, 231, 247, 0.12);
+      width: clamp(7.25rem, 15vw, 9.5rem);
+      height: clamp(7.25rem, 15vw, 9.5rem);
+      transform: rotate(45deg);
+      border: 1px solid var(--dia-border);
+      border-radius: 1.25rem;
+      background:
+        radial-gradient(circle at 18% 18%, var(--dia-tint), transparent 62%),
+        linear-gradient(140deg, rgba(32, 53, 73, 0.84), rgba(12, 26, 40, 0.9));
+      box-shadow: inset 0 0 34px var(--dia-tint);
+      overflow: hidden;
+    }
+
+    .diamond-stage {
+      width: clamp(19rem, 42vw, 26rem);
+      height: clamp(19rem, 42vw, 26rem);
+    }
+
+    .diamond-shell .stat-name { color: var(--dia-accent); }
+
+    .diamond-will { --dia-border: rgba(255, 90, 60, 0.55); --dia-accent: var(--stat-will); --dia-tint: rgba(255, 90, 60, 0.14); }
+    .diamond-point { --dia-border: rgba(245, 197, 66, 0.55); --dia-accent: var(--stat-point); --dia-tint: rgba(245, 197, 66, 0.12); }
+    .diamond-eff1 { --dia-border: rgba(107, 255, 74, 0.55); --dia-accent: var(--stat-eff1); --dia-tint: rgba(107, 255, 74, 0.12); }
+    .diamond-eff2 { --dia-border: rgba(79, 214, 255, 0.55); --dia-accent: var(--stat-eff2); --dia-tint: rgba(79, 214, 255, 0.12); }
+
+    .diamond-inner {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-45deg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.3rem clamp(0.5rem, 1.8vw, 0.8rem);
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: clamp(1.4rem, 3.5vw, 2rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: #eaf6ff;
+      text-shadow: 0 0 20px rgba(110, 231, 247, 0.12);
+    }
+
+    .option-card {
+      --opt-border: #2b4c68;
+      --opt-glow: rgba(110, 231, 247, 0.2);
+      --opt-tint: rgba(110, 231, 247, 0.12);
+      border: 1px solid var(--opt-border);
+      background:
+        radial-gradient(circle at 18% 18%, var(--opt-tint), transparent 62%),
+        linear-gradient(160deg, rgba(20, 44, 67, 0.9), rgba(12, 26, 43, 0.92));
+      color: #dcefff;
+      border-radius: 0.9rem;
+      min-height: 4.35rem;
+      box-shadow: 0 7px 18px rgba(0,0,0,0.18);
+    }
+
+    .opt-will { --opt-border: rgba(255, 90, 60, 0.45); --opt-tint: rgba(255, 90, 60, 0.16); }
+    .opt-point { --opt-border: rgba(245, 197, 66, 0.45); --opt-tint: rgba(245, 197, 66, 0.14); }
+    .opt-eff1 { --opt-border: rgba(107, 255, 74, 0.45); --opt-tint: rgba(107, 255, 74, 0.14); }
+    .opt-eff2 { --opt-border: rgba(79, 214, 255, 0.45); --opt-tint: rgba(79, 214, 255, 0.14); }
+    .opt-special { --opt-border: rgba(170, 170, 170, 0.35); --opt-tint: rgba(170, 170, 170, 0.12); }
+
+    @keyframes sparkle {
+      0%   { transform: translateY(0); box-shadow: 0 0 0 rgba(255, 209, 102, 0); filter: brightness(1.0); }
+      25%  { transform: translateY(-1px); box-shadow: 0 0 20px rgba(255, 209, 102, 0.35); filter: brightness(1.2); }
+      60%  { transform: translateY(0); box-shadow: 0 0 28px rgba(110, 231, 247, 0.30); filter: brightness(1.25); }
+      100% { transform: translateY(0); box-shadow: 0 0 0 rgba(255, 209, 102, 0); filter: brightness(1.0); }
+    }
+
+    .sparkle {
+      animation: sparkle 520ms ease-in-out;
+      outline: 1px solid rgba(255, 209, 102, 0.35);
+    }
+  </style>
+</head>
+<body>
+  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <header class="panel p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight text-sky-100">젬미나이 (HumanData)</h1>
+          <p class="mt-1 text-sm text-slate-300">
+            동일 seed로 시작한 환경에서 <span class="font-semibold text-cyan-300">AI vs 사람</span> 트레젝토리를 수집합니다.
+            목표값/수동 수정/화면공유는 없습니다.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="resetBtn" class="glow-btn rounded-lg border border-rose-400/60 bg-rose-400/15 px-4 py-2 text-sm font-bold text-rose-100">
+            초기화 (새 게임)
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <section class="mt-5 grid gap-4 lg:grid-cols-2">
+      <!-- AI -->
+      <div class="panel p-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-lg font-bold text-sky-100">AI</h2>
+          <div class="text-xs text-slate-300">
+            <span id="aiDone" class="hidden rounded-md border border-emerald-300/30 bg-emerald-400/10 px-2 py-1 font-semibold text-emerald-100">완료</span>
+          </div>
+        </div>
+
+        <div class="mt-2 flex flex-wrap gap-2">
+          <span id="aiRole" class="chip px-3 py-1 text-xs font-bold">-</span>
+          <span id="aiGrade" class="chip px-3 py-1 text-xs font-bold">-</span>
+          <span id="aiGemType" class="chip px-3 py-1 text-xs font-semibold text-slate-200">-</span>
+          <span id="aiKinds" class="chip px-3 py-1 text-xs font-semibold text-slate-200">-</span>
+        </div>
+
+        <div class="halo mt-3 p-3 sm:p-4">
+          <div class="diamond-stage relative mx-auto max-w-full">
+            <div class="absolute left-1/2 top-5 -translate-x-1/2">
+              <div class="diamond-shell diamond-will">
+                <div class="diamond-inner">
+                  <div class="stat-name text-xs font-semibold">의지력</div>
+                  <div id="ai_willpower" class="stat-value">-</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="absolute left-5 top-1/2 -translate-y-1/2">
+              <div class="diamond-shell diamond-eff1">
+                <div class="diamond-inner">
+                  <div id="ai_eff1_label" class="stat-name text-xs font-semibold">-</div>
+                  <div id="ai_effect1_level" class="stat-value">-</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="absolute right-5 top-1/2 -translate-y-1/2">
+              <div class="diamond-shell diamond-eff2">
+                <div class="diamond-inner">
+                  <div id="ai_eff2_label" class="stat-name text-xs font-semibold">-</div>
+                  <div id="ai_effect2_level" class="stat-value">-</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="absolute bottom-5 left-1/2 -translate-x-1/2">
+              <div class="diamond-shell diamond-point">
+                <div class="diamond-inner">
+                  <div class="stat-name text-xs font-semibold">질서/혼돈</div>
+                  <div id="ai_points" class="stat-value">-</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-3 grid grid-cols-3 gap-2">
+          <div class="rounded-md border border-slate-700 bg-slate-950/65 px-2 py-2 text-center">
+            <div class="text-[11px] uppercase tracking-wide text-slate-400">리롤</div>
+            <div id="ai_rerolls" class="text-lg font-bold text-slate-100">-</div>
+          </div>
+          <div class="rounded-md border border-slate-700 bg-slate-950/65 px-2 py-2 text-center">
+            <div class="text-[11px] uppercase tracking-wide text-slate-400">남은횟수</div>
+            <div id="ai_attemptsLeft" class="text-lg font-bold text-slate-100">-</div>
+          </div>
+          <div class="rounded-md border border-slate-700 bg-slate-950/65 px-2 py-2 text-center">
+            <div class="text-[11px] uppercase tracking-wide text-slate-400">AI 판단</div>
+            <div id="aiSuggest" class="text-lg font-extrabold text-amber-200">-</div>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <div id="aiOptionsGrid" class="grid grid-cols-2 gap-2 sm:grid-cols-4"></div>
+        </div>
+      </div>
+
+      <!-- Human -->
+      <div class="panel p-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-lg font-bold text-sky-100">사람</h2>
+          <div class="text-xs text-slate-300">
+            <span id="humanDone" class="hidden rounded-md border border-emerald-300/30 bg-emerald-400/10 px-2 py-1 font-semibold text-emerald-100">완료</span>
+          </div>
+        </div>
+
+        <div class="mt-2 flex flex-wrap gap-2">
+          <span id="humanRole" class="chip px-3 py-1 text-xs font-bold">-</span>
+          <span id="humanGrade" class="chip px-3 py-1 text-xs font-bold">-</span>
+          <span id="humanGemType" class="chip px-3 py-1 text-xs font-semibold text-slate-200">-</span>
+          <span id="humanKinds" class="chip px-3 py-1 text-xs font-semibold text-slate-200">-</span>
+        </div>
+
+        <div class="halo mt-3 p-3 sm:p-4">
+          <div class="diamond-stage relative mx-auto max-w-full">
+            <div class="absolute left-1/2 top-5 -translate-x-1/2">
+              <div class="diamond-shell diamond-will">
+                <div class="diamond-inner">
+                  <div class="stat-name text-xs font-semibold">의지력</div>
+                  <div id="human_willpower" class="stat-value">-</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="absolute left-5 top-1/2 -translate-y-1/2">
+              <div class="diamond-shell diamond-eff1">
+                <div class="diamond-inner">
+                  <div id="human_eff1_label" class="stat-name text-xs font-semibold">-</div>
+                  <div id="human_effect1_level" class="stat-value">-</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="absolute right-5 top-1/2 -translate-y-1/2">
+              <div class="diamond-shell diamond-eff2">
+                <div class="diamond-inner">
+                  <div id="human_eff2_label" class="stat-name text-xs font-semibold">-</div>
+                  <div id="human_effect2_level" class="stat-value">-</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="absolute bottom-5 left-1/2 -translate-x-1/2">
+              <div class="diamond-shell diamond-point">
+                <div class="diamond-inner">
+                  <div class="stat-name text-xs font-semibold">질서/혼돈</div>
+                  <div id="human_points" class="stat-value">-</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-3 grid grid-cols-3 gap-2">
+          <div class="rounded-md border border-slate-700 bg-slate-950/65 px-2 py-2 text-center">
+            <div class="text-[11px] uppercase tracking-wide text-slate-400">리롤</div>
+            <div id="human_rerolls" class="text-lg font-bold text-slate-100">-</div>
+          </div>
+          <div class="rounded-md border border-slate-700 bg-slate-950/65 px-2 py-2 text-center">
+            <div class="text-[11px] uppercase tracking-wide text-slate-400">남은횟수</div>
+            <div id="human_attemptsLeft" class="text-lg font-bold text-slate-100">-</div>
+          </div>
+          <div class="rounded-md border border-slate-700 bg-slate-950/65 px-2 py-2 text-center">
+            <div class="text-[11px] uppercase tracking-wide text-slate-400">입력</div>
+            <div class="text-[11px] font-semibold text-slate-200">버튼으로 진행</div>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <div id="humanOptionsGrid" class="grid grid-cols-2 gap-2 sm:grid-cols-4"></div>
+        </div>
+
+        <div class="mt-3 grid grid-cols-3 gap-2">
+          <button id="btnProcess" class="glow-btn rounded-lg border border-cyan-400/50 bg-cyan-400/15 px-3 py-3 text-sm font-bold text-cyan-100">가공</button>
+          <button id="btnReroll" class="glow-btn rounded-lg border border-amber-300/60 bg-amber-300/20 px-3 py-3 text-sm font-bold text-amber-100">리롤</button>
+          <button id="btnStop" class="glow-btn rounded-lg border border-slate-500/60 bg-slate-500/15 px-3 py-3 text-sm font-bold text-slate-200">중단</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<script>
+  let gameId = null;
+
+  function actionKo(a) {
+    return { process: "가공", reroll: "리롤", stop: "중단" }[a] || a;
+  }
+
+  function chipClass(color) {
+    const map = {
+      red: "chip chip-red",
+      green: "chip chip-green",
+      blue: "chip chip-blue",
+      purple: "chip chip-purple",
+    };
+    return map[color] || "chip text-slate-200";
+  }
+
+  function safeText(el, t) {
+    if (!el) return;
+    el.textContent = String(t ?? "-");
+  }
+
+  function optionClass(o) {
+    if (!o) return "option-card opt-special";
+    if (o.kind === "effect") {
+      if (o.key === "willpower") return "option-card opt-will";
+      if (o.key === "points") return "option-card opt-point";
+      if (o.key === "effect1_level") return "option-card opt-eff1";
+      if (o.key === "effect2_level") return "option-card opt-eff2";
+      return "option-card opt-special";
+    }
+    if (o.tag === "change_effect1") return "option-card opt-eff1";
+    if (o.tag === "change_effect2") return "option-card opt-eff2";
+    return "option-card opt-special";
+  }
+
+  function renderOptions(gridEl, options) {
+    const items = Array.isArray(options) ? options : [];
+    gridEl.innerHTML = items
+      .slice(0, 4)
+      .map((o) => {
+        // Intentionally hide English/technical strings under the Korean label.
+        return `
+          <div class="${optionClass(o)} px-3 py-3">
+            <div class="text-sm font-extrabold">${String(o.label ?? "-")}</div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  function renderSide(prefix, payload) {
+    const raw = payload?.state?.raw || {};
+    const meta = payload?.state?.meta || {};
+
+    // chips
+    const roleEl = document.getElementById(prefix + "Role");
+    safeText(roleEl, meta.role_ko || "-");
+    roleEl.className = "px-3 py-1 text-xs font-bold " + chipClass(meta.role_color);
+
+    const gradeEl = document.getElementById(prefix + "Grade");
+    safeText(gradeEl, meta.grade_ko || "-");
+    gradeEl.className = "px-3 py-1 text-xs font-bold " + chipClass(meta.grade_color);
+
+    safeText(document.getElementById(prefix + "GemType"), `젬: ${meta.gem_type_ko || "-"}`);
+    safeText(document.getElementById(prefix + "Kinds"), `옵션: ${meta.effect1_kind_ko || "-"} / ${meta.effect2_kind_ko || "-"}`);
+
+    // diamond labels (use the actual suboption names)
+    if (prefix === "ai") {
+      safeText(document.getElementById("ai_eff1_label"), meta.effect1_kind_ko || "-");
+      safeText(document.getElementById("ai_eff2_label"), meta.effect2_kind_ko || "-");
+    }
+    if (prefix === "human") {
+      safeText(document.getElementById("human_eff1_label"), meta.effect1_kind_ko || "-");
+      safeText(document.getElementById("human_eff2_label"), meta.effect2_kind_ko || "-");
+    }
+
+    // diamonds
+    safeText(document.getElementById(prefix + "_willpower"), raw.willpower);
+    safeText(document.getElementById(prefix + "_points"), raw.points);
+    safeText(document.getElementById(prefix + "_effect1_level"), raw.effect1_level);
+    safeText(document.getElementById(prefix + "_effect2_level"), raw.effect2_level);
+
+    // small cards
+    safeText(document.getElementById(prefix + "_rerolls"), raw.rerolls);
+    safeText(document.getElementById(prefix + "_attemptsLeft"), raw.attemptsLeft);
+
+    // options
+    renderOptions(document.getElementById(prefix + "OptionsGrid"), payload?.options);
+
+    // done + actions
+    if (prefix === "ai") {
+      const sug = payload?.ai_suggested_action;
+      safeText(document.getElementById("aiSuggest"), sug ? actionKo(sug) : "-");
+      document.getElementById("aiDone").classList.toggle("hidden", !payload?.done);
+    }
+
+    if (prefix === "human") {
+      document.getElementById("humanDone").classList.toggle("hidden", !payload?.done);
+      const masks = payload?.action_masks || [false, false, false];
+      const done = Boolean(payload?.done);
+      document.getElementById("btnProcess").disabled = done || !masks[0];
+      document.getElementById("btnReroll").disabled = done || !masks[1];
+      document.getElementById("btnStop").disabled = done || !masks[2];
+    }
+  }
+
+  async function newGame() {
+    const res = await fetch("/api/simul/new_game", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({}),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "new_game failed");
+    gameId = data.game_id;
+    renderSide("ai", data.ai);
+    renderSide("human", data.human);
+  }
+
+  function sparkle(gridId, idx) {
+    const grid = document.getElementById(gridId);
+    if (!grid) return;
+    const cards = Array.from(grid.children);
+    const i = Number(idx);
+    if (!Number.isFinite(i) || i < 0 || i >= cards.length) return;
+    const el = cards[i];
+    el.classList.remove("sparkle");
+    // force reflow so animation can restart
+    void el.offsetWidth;
+    el.classList.add("sparkle");
+    window.setTimeout(() => el.classList.remove("sparkle"), 650);
+  }
+
+  async function act(action) {
+    if (!gameId) return;
+    // If this is PROCESS, we sparkle the currently rendered option first,
+    // then update the UI after the animation.
+    const res = await fetch("/api/simul/act", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ game_id: gameId, action }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "act failed");
+
+    const aiLast = data?.ai?.last_step;
+    const humanLast = data?.human?.last_step;
+
+    if (action === "process") {
+      if (humanLast && typeof humanLast.chosen_option_idx === "number") {
+        sparkle("humanOptionsGrid", humanLast.chosen_option_idx);
+      }
+      if (aiLast && aiLast.action === "process" && typeof aiLast.chosen_option_idx === "number") {
+        sparkle("aiOptionsGrid", aiLast.chosen_option_idx);
+      }
+      window.setTimeout(() => {
+        renderSide("ai", data.ai);
+        renderSide("human", data.human);
+      }, 420);
+    } else {
+      renderSide("ai", data.ai);
+      renderSide("human", data.human);
+    }
+
+    if (data.saved_path) {
+      // 게임 저장은 서버에서 자동 처리. UI에 굳이 노출하지 않음.
+      gameId = null;
+    }
+  }
+
+  document.getElementById("resetBtn").addEventListener("click", () => newGame().catch((e) => alert(e.message)));
+  document.getElementById("btnProcess").addEventListener("click", () => act("process").catch((e) => alert(e.message)));
+  document.getElementById("btnReroll").addEventListener("click", () => act("reroll").catch((e) => alert(e.message)));
+  document.getElementById("btnStop").addEventListener("click", () => act("stop").catch((e) => alert(e.message)));
+
+  newGame().catch((e) => alert(e.message));
+</script>
+</body>
+</html>

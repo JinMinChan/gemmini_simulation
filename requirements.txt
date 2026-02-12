@@ -1,0 +1,12 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+
+numpy>=1.24
+gymnasium>=0.29
+
+stable-baselines3>=2.2
+sb3-contrib>=2.2
+
+# 모델 추천(추론)을 쓰려면 torch 필요
+torch>=2.1
