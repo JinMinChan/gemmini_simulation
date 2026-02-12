@@ -1,4 +1,4 @@
-# gemmini_simul
+# gemmini_simulation
 
 사람 데이터 수집용(시뮬) 웹페이지입니다.
 
